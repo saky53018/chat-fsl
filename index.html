@@ -1,141 +1,205 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CHAT FSL</title>
 <style>
+:root{--bg:#080b13;--panel:#111827;--card:#172236;--yellow:#ffd600;--blue:#438cff;--text:#fff;--muted:#9ba9bd}
 *{box-sizing:border-box}
-body{
- margin:0;background:#080b13;color:white;
- font-family:Arial,sans-serif;
-}
-header{
- background:#101725;padding:18px;
- border-bottom:1px solid #293448;
- display:flex;justify-content:space-between;
- align-items:center;
-}
-.logo{font-size:24px;font-weight:bold;color:#ffd600}
-.logo span{color:#65aaff}
-main{max-width:850px;margin:auto;padding:20px}
-.welcome{text-align:center;margin:55px 0 35px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+.app{display:flex;min-height:100vh}
+aside{width:260px;background:#0d1421;padding:18px;border-left:1px solid #26344b;display:flex;flex-direction:column;gap:14px}
+.logo{font-size:25px;font-weight:bold;color:var(--yellow);margin:8px 0 20px}
+.logo span{color:var(--blue)}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px;background:var(--yellow);color:#101010;font-weight:bold}
+.secondary{background:#24334b;color:white}
+.new{width:100%}
+.section{color:var(--muted);font-size:13px;margin-top:12px}
+#history{display:flex;flex-direction:column;gap:7px}
+.history-item{background:#172236;color:white;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history-item.active{border:1px solid var(--yellow)}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+header{height:65px;padding:15px 22px;border-bottom:1px solid #26344b;display:flex;align-items:center;justify-content:space-between;background:var(--panel)}
+header strong{color:var(--yellow)}
+.content{width:min(850px,100%);margin:auto;padding:20px;flex:1}
+.welcome{text-align:center;margin:65px 0 40px}
 .welcome h1{font-size:34px}
-.welcome p{color:#aab5c8}
+.welcome p{color:var(--muted)}
 #chat{display:flex;flex-direction:column;gap:15px;padding-bottom:20px}
-.msg{
- padding:14px 17px;border-radius:15px;
- max-width:85%;line-height:1.7;white-space:pre-wrap;
+.msg{padding:14px 17px;border-radius:15px;max-width:88%;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{background:#243b5e;align-self:flex-start}
+.bot{background:#172236;border:1px solid #30415d;align-self:flex-end}
+.composer{background:var(--panel);border:1px solid #34445e;border-radius:18px;padding:10px;display:flex;gap:8px;align-items:center}
+.composer input{flex:1;min-width:0;background:transparent;color:white;border:0;outline:0;padding:12px;font-size:16px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tools button{background:#24334b;color:white}
+#preview{max-width:160px;max-height:160px;display:none;border-radius:12px;margin:10px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+.modal{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;padding:20px}
+.modal-box{background:var(--panel);padding:24px;border:1px solid #34445e;border-radius:18px;width:min(400px,100%)}
+.modal-box h2{color:var(--yellow)}
+.modal-box button{margin:5px}
+.mobile-menu{display:none}
+body.light{--bg:#edf1f7;--panel:#fff;--card:#fff;--text:#121827;--muted:#596579}
+body.light aside{background:#e1e8f2}
+body.light .history-item,body.light .secondary,body.light .tools button{background:#dce5f2;color:#152139}
+body.light .bot{background:#fff;color:#111}
+body.light .composer input{color:#111}
+@media(max-width:650px){
+ aside{display:none;position:fixed;z-index:5;top:0;bottom:0;right:0}
+ aside.open{display:flex}
+ .mobile-menu{display:block}
+ .welcome{margin:45px 0 30px}
+ .welcome h1{font-size:27px}
+ .content{padding:14px}
 }
-.user{background:#24334d;align-self:flex-start}
-.bot{background:#151e2e;align-self:flex-end;border:1px solid #34445e}
-.input-area{
- position:sticky;bottom:10px;
- background:#111a29;border:1px solid #34445e;
- border-radius:18px;padding:10px;
- display:flex;gap:8px;align-items:center;
-}
-input[type=text]{
- flex:1;min-width:0;background:transparent;
- border:0;outline:0;color:white;padding:12px;
- font-size:16px;
-}
-button{
- background:#ffd600;color:#111;
- border:0;border-radius:12px;
- padding:12px 15px;font-weight:bold;
- cursor:pointer;
-}
-.tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.tools button{background:#24334d;color:white}
-#preview{max-width:150px;max-height:150px;display:none;margin:12px;border-radius:12px}
-footer{text-align:center;color:#77849b;font-size:12px;margin:25px}
 </style>
 </head>
 <body>
-<header>
- <div class="logo">CHAT <span>FSL</span></div>
- <span>نسخة تجريبية</span>
-</header>
+<div class="app">
+<aside id="sidebar">
+<div class="logo">CHAT <span>FSL</span></div>
+<button class="new" onclick="newChat()">＋ محادثة جديدة</button>
+<div class="section">المحادثات السابقة</div>
+<div id="history"></div>
+<button class="secondary" onclick="settings()">⚙ الإعدادات</button>
+</aside>
 
 <main>
- <section class="welcome" id="welcome">
-  <h1>هلا بك في <span style="color:#ffd600">CHAT FSL</span></h1>
-  <p>وش ودك نسوي اليوم؟ أنا مساعدك الذكي.</p>
- </section>
+<header>
+<button class="secondary mobile-menu" onclick="toggleMenu()">☰</button>
+<strong>CHAT FSL</strong>
+<button class="secondary" onclick="settings()">⚙</button>
+</header>
 
- <div id="chat"></div>
-
- <img id="preview" alt="الصورة المرفوعة">
-
- <div class="input-area">
-  <input id="message" type="text" placeholder="اكتب رسالتك هنا...">
-  <button onclick="sendMessage()">إرسال</button>
- </div>
-
- <div class="tools">
-  <button onclick="document.getElementById('photo').click()">📷 رفع صورة</button>
-  <button onclick="startVoice()">🎤 تحدث</button>
-  <button onclick="readLast()">🔊 قراءة الرد</button>
-  <input id="photo" type="file" accept="image/*" hidden onchange="showImage(event)">
- </div>
+<div class="content">
+<div class="welcome" id="welcome">
+<h1>أهلًا بك في <span style="color:var(--yellow)">CHAT FSL</span></h1>
+<p>مساعدك الذكي.. وش ودك تسوي اليوم؟</p>
+</div>
+<div id="chat"></div>
+<img id="preview" alt="الصورة المرفوعة">
+<div class="composer">
+<input id="message" placeholder="اكتب رسالتك هنا..." autocomplete="off">
+<button onclick="sendMessage()">إرسال</button>
+</div>
+<div class="tools">
+<button onclick="document.getElementById('photo').click()">📷 صورة</button>
+<button onclick="startVoice()">🎤 صوت</button>
+<button onclick="readLast()">🔊 قراءة</button>
+<button onclick="newChat()">＋ جديد</button>
+<input id="photo" type="file" accept="image/*" hidden onchange="showImage(event)">
+</div>
+</div>
+<footer>CHAT FSL © 2026 — نسخة تجريبية</footer>
 </main>
+</div>
 
-<footer>CHAT FSL © 2026</footer>
+<div class="modal" id="settingsModal">
+<div class="modal-box">
+<h2>إعدادات CHAT FSL</h2>
+<p>المظهر</p>
+<button onclick="toggleTheme()">تغيير المظهر</button>
+<button class="secondary" onclick="closeSettings()">إغلاق</button>
+<p style="color:var(--muted);font-size:13px">هذه نسخة تجريبية. ربط الذكاء الاصطناعي الحقيقي يحتاج خادمًا آمنًا.</p>
+</div>
+</div>
 
 <script>
+let chats=JSON.parse(localStorage.getItem("fsl_chats")||"[]");
+let current=null;
 let lastReply="";
 
-function addMessage(text,type){
- const chat=document.getElementById("chat");
- document.getElementById("welcome").style.display="none";
+function save(){
+ localStorage.setItem("fsl_chats",JSON.stringify(chats));
+ renderHistory();
+}
+function newChat(){
+ current={id:Date.now(),title:"محادثة جديدة",messages:[]};
+ chats.unshift(current);
+ save();
+ renderChat();
+ document.getElementById("sidebar").classList.remove("open");
+}
+function openChat(id){
+ current=chats.find(c=>c.id===id);
+ renderChat();
+}
+function renderHistory(){
+ const box=document.getElementById("history");
+ box.innerHTML="";
+ chats.forEach(c=>{
+  const b=document.createElement("button");
+  b.className="history-item"+(current&&current.id===c.id?" active":"");
+  b.textContent=c.title;
+  b.onclick=()=>openChat(c.id);
+  box.appendChild(b);
+ });
+}
+function renderChat(){
+ const box=document.getElementById("chat");
+ box.innerHTML="";
+ document.getElementById("welcome").style.display=current&&current.messages.length?"none":"block";
+ if(!current)return;
+ current.messages.forEach(m=>addBubble(m.text,m.type));
+ renderHistory();
+}
+function addBubble(text,type){
  const div=document.createElement("div");
  div.className="msg "+type;
  div.textContent=text;
- chat.appendChild(div);
- window.scrollTo(0,document.body.scrollHeight);
+ document.getElementById("chat").appendChild(div);
 }
-
 function sendMessage(){
  const input=document.getElementById("message");
  const text=input.value.trim();
  if(!text)return;
- addMessage(text,"user");
+ if(!current)newChat();
+ current.messages.push({text,type:"user"});
+ if(current.title==="محادثة جديدة")current.title=text.slice(0,25);
  input.value="";
- lastReply="وصلت رسالتك! واجهة CHAT FSL جاهزة، لكن الذكاء الاصطناعي الحقيقي يحتاج ربط خدمة خارجية آمنة.";
- setTimeout(()=>addMessage(lastReply,"bot"),400);
+ save();
+ renderChat();
+ lastReply="وصلت رسالتك! واجهة CHAT FSL جاهزة. الذكاء الاصطناعي الحقيقي لم يتم ربطه بعد، لذلك هذا رد تجريبي.";
+ setTimeout(()=>{
+  if(!current)return;
+  current.messages.push({text:lastReply,type:"bot"});
+  save();
+  renderChat();
+ },400);
 }
-
-document.getElementById("message").addEventListener("keydown",function(e){
+document.getElementById("message").addEventListener("keydown",e=>{
  if(e.key==="Enter")sendMessage();
 });
-
-function showImage(event){
- const file=event.target.files[0];
+function showImage(e){
+ const file=e.target.files[0];
  if(!file)return;
  const preview=document.getElementById("preview");
  preview.src=URL.createObjectURL(file);
  preview.style.display="block";
 }
-
 function startVoice(){
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Speech){alert("المتصفح لا يدعم التعرف على الصوت.");return;}
- const recognition=new Speech();
- recognition.lang="ar-SA";
- recognition.onresult=(e)=>{
- document.getElementById("message").value=e.results[0][0].transcript;
- };
- recognition.start();
+ if(!Speech){alert("التعرف على الصوت غير مدعوم في هذا المتصفح.");return;}
+ const r=new Speech();
+ r.lang="ar-SA";
+ r.onresult=e=>document.getElementById("message").value=e.results[0][0].transcript;
+ r.start();
 }
-
 function readLast(){
  if(!lastReply){alert("ما فيه رد لقراءته.");return;}
- const speech=new SpeechSynthesisUtterance(lastReply);
- speech.lang="ar-SA";
- speechSynthesis.speak(speech);
+ const s=new SpeechSynthesisUtterance(lastReply);
+ s.lang="ar-SA";
+ speechSynthesis.speak(s);
 }
+function settings(){document.getElementById("settingsModal").style.display="flex";}
+function closeSettings(){document.getElementById("settingsModal").style.display="none";}
+function toggleTheme(){document.body.classList.toggle("light");}
+function toggleMenu(){document.getElementById("sidebar").classList.toggle("open");}
+if(chats.length){current=chats[0];}
+else{newChat();}
+renderChat();
 </script>
 </body>
 </html>
