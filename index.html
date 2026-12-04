@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHAT FSL</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080b13;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#101725;padding:18px;
+ border-bottom:1px solid #293448;
+ display:flex;justify-content:space-between;
+ align-items:center;
+}
+.logo{font-size:24px;font-weight:bold;color:#ffd600}
+.logo span{color:#65aaff}
+main{max-width:850px;margin:auto;padding:20px}
+.welcome{text-align:center;margin:55px 0 35px}
+.welcome h1{font-size:34px}
+.welcome p{color:#aab5c8}
+#chat{display:flex;flex-direction:column;gap:15px;padding-bottom:20px}
+.msg{
+ padding:14px 17px;border-radius:15px;
+ max-width:85%;line-height:1.7;white-space:pre-wrap;
+}
+.user{background:#24334d;align-self:flex-start}
+.bot{background:#151e2e;align-self:flex-end;border:1px solid #34445e}
+.input-area{
+ position:sticky;bottom:10px;
+ background:#111a29;border:1px solid #34445e;
+ border-radius:18px;padding:10px;
+ display:flex;gap:8px;align-items:center;
+}
+input[type=text]{
+ flex:1;min-width:0;background:transparent;
+ border:0;outline:0;color:white;padding:12px;
+ font-size:16px;
+}
+button{
+ background:#ffd600;color:#111;
+ border:0;border-radius:12px;
+ padding:12px 15px;font-weight:bold;
+ cursor:pointer;
+}
+.tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tools button{background:#24334d;color:white}
+#preview{max-width:150px;max-height:150px;display:none;margin:12px;border-radius:12px}
+footer{text-align:center;color:#77849b;font-size:12px;margin:25px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">CHAT <span>FSL</span></div>
+ <span>نسخة تجريبية</span>
+</header>
+
+<main>
+ <section class="welcome" id="welcome">
+  <h1>هلا بك في <span style="color:#ffd600">CHAT FSL</span></h1>
+  <p>وش ودك نسوي اليوم؟ أنا مساعدك الذكي.</p>
+ </section>
+
+ <div id="chat"></div>
+
+ <img id="preview" alt="الصورة المرفوعة">
+
+ <div class="input-area">
+  <input id="message" type="text" placeholder="اكتب رسالتك هنا...">
+  <button onclick="sendMessage()">إرسال</button>
+ </div>
+
+ <div class="tools">
+  <button onclick="document.getElementById('photo').click()">📷 رفع صورة</button>
+  <button onclick="startVoice()">🎤 تحدث</button>
+  <button onclick="readLast()">🔊 قراءة الرد</button>
+  <input id="photo" type="file" accept="image/*" hidden onchange="showImage(event)">
+ </div>
+</main>
+
+<footer>CHAT FSL © 2026</footer>
+
+<script>
+let lastReply="";
+
+function addMessage(text,type){
+ const chat=document.getElementById("chat");
+ document.getElementById("welcome").style.display="none";
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ window.scrollTo(0,document.body.scrollHeight);
+}
+
+function sendMessage(){
+ const input=document.getElementById("message");
+ const text=input.value.trim();
+ if(!text)return;
+ addMessage(text,"user");
+ input.value="";
+ lastReply="وصلت رسالتك! واجهة CHAT FSL جاهزة، لكن الذكاء الاصطناعي الحقيقي يحتاج ربط خدمة خارجية آمنة.";
+ setTimeout(()=>addMessage(lastReply,"bot"),400);
+}
+
+document.getElementById("message").addEventListener("keydown",function(e){
+ if(e.key==="Enter")sendMessage();
+});
+
+function showImage(event){
+ const file=event.target.files[0];
+ if(!file)return;
+ const preview=document.getElementById("preview");
+ preview.src=URL.createObjectURL(file);
+ preview.style.display="block";
+}
+
+function startVoice(){
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){alert("المتصفح لا يدعم التعرف على الصوت.");return;}
+ const recognition=new Speech();
+ recognition.lang="ar-SA";
+ recognition.onresult=(e)=>{
+ document.getElementById("message").value=e.results[0][0].transcript;
+ };
+ recognition.start();
+}
+
+function readLast(){
+ if(!lastReply){alert("ما فيه رد لقراءته.");return;}
+ const speech=new SpeechSynthesisUtterance(lastReply);
+ speech.lang="ar-SA";
+ speechSynthesis.speak(speech);
+}
+</script>
+</body>
+</html>
